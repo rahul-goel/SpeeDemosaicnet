@@ -19,7 +19,7 @@ Needs macOS 14+ on Apple silicon, about 2 GB of disk space, and Python 3.10-3.13
 itself; with [uv](https://docs.astral.sh/uv/) installed (`brew install uv`) it fetches one.
 
 ```bash
-git clone https://github.com/rahul-goel/demosaicnet-mac.git && cd demosaicnet-mac
+git clone https://github.com/rahul-goel/SpeeDemosaicnet.git && cd SpeeDemosaicnet
 ./run.sh
 ```
 
