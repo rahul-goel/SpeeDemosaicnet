@@ -1,0 +1,6 @@
+{
+ "name": "student_d6w24",
+ "spec": "conv-d6-w24-l10",
+ "params": 29964,
+ "macs_per_px": 7452.0
+}

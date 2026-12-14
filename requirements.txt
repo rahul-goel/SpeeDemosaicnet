@@ -1,0 +1,12 @@
+# macOS 14+ on Apple silicon (Core ML / Neural Engine). Python 3.10-3.13.
+torch==2.15.*            # coremltools warns it is untested; our reference numbers use exactly this pair
+numpy==2.5.*
+pillow
+coremltools==9.0
+demosaicnet==0.0.14          # Gharbi et al. 2016: the pretrained Demosaicnet (teacher) weights ship in this package
+fastapi
+uvicorn
+websockets
+matplotlib
+pytest
+setuptools<80

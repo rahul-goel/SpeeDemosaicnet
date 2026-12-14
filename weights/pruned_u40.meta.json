@@ -1,0 +1,6 @@
+{
+ "name": "pruned_u40",
+ "spec": "gharbi-w40x15-p40",
+ "params": 220915,
+ "macs_per_px": 56764.0
+}

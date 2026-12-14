@@ -1,0 +1,16 @@
+{
+ "name": "ane_student_u64x4",
+ "spec": "conv-d4-w24-u64x4-l10",
+ "params": 179708,
+ "macs_per_px": 14844.0,
+ "psnr_db": {
+  "protocol": "GRBG mosaic from sRGB GT, 32 px reflect padding (dmz.evaluate.padded_apply), output clamped to [0,1], 8 px border excluded, mean of per-patch/per-image PSNR",
+  "val_moire_hdrvdp_2000": 34.347,
+  "test_clean_moire923_hdrvdp1000": 33.998,
+  "test_moire923": 35.215,
+  "test_hdrvdp1000": 32.874,
+  "kodak24": 41.788,
+  "mcmaster18": 38.253,
+  "div2k_valid": 41.527
+ }
+}

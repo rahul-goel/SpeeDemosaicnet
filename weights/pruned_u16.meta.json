@@ -1,0 +1,6 @@
+{
+ "name": "pruned_u16",
+ "spec": "gharbi-w16x15-p16",
+ "params": 36547,
+ "macs_per_px": 9748.0
+}

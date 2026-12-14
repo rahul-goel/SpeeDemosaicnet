@@ -1,0 +1,6 @@
+{
+ "name": "pruned_u32",
+ "spec": "gharbi-w32x15-p32",
+ "params": 142179,
+ "macs_per_px": 36772.0
+}

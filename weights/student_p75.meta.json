@@ -1,0 +1,6 @@
+{
+ "name": "student_p75",
+ "spec": "conv-d4-w18-u48x4-l10",
+ "params": 102024,
+ "macs_per_px": 8559.0
+}

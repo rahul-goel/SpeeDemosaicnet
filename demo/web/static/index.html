@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+
+<head lang="en">
+    <meta charset="UTF-8">
+    <title>Demosaicnet on a MacBook</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/app.css?v=5">
+    <script src="/static/app.js?v=5" defer></script>
+    <script src="/static/explainer.js?v=5" defer></script>
+    <script src="/static/pareto.js?v=5" defer></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="row">
+            <h1 class="col-md-12 text-center">
+                Demosaicnet on a MacBook</br>
+                <small>Distillation, Pruning and Quantization &middot; 6.5940 EfficientML.ai, Fall 2026</small>
+            </h1>
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <ul class="list-inline">
+                    <li>Rahul Goel</li>
+                    <li>Nnamdi Obi</li>
+                    <li>Arvind Seshan</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>What is demosaicking?</h3>
+                <p>
+                    A camera sensor only counts light; it cannot tell colours apart. To get colour, each pixel sits
+                    under one tiny red, green or blue filter (the <b>Bayer pattern</b>: half green, a quarter each red
+                    and blue). So every pixel records <b>one</b> of its three colour values, and the other two,
+                    two-thirds of the image, must be filled in from the neighbours. That reconstruction is
+                    <b>demosaicking</b>, and it runs on every photo and video frame a camera takes.
+                </p>
+                <div class="explainer">
+                    <figure class="x-src"><canvas id="x-src-full"></canvas>
+                        <figcaption>Scene (click to move the crop)</figcaption></figure>
+                    <span class="x-arrow">&rarr;</span>
+                    <figure><canvas id="x-gt"></canvas><figcaption>1. Light reaching the sensor</figcaption></figure>
+                    <span class="x-arrow">&times;</span>
+                    <figure><canvas id="x-cfa"></canvas><figcaption>2. Bayer colour filter (GRBG)</figcaption></figure>
+                    <span class="x-arrow">=</span>
+                    <figure><canvas id="x-raw"></canvas><figcaption>3. Raw: one value per pixel<br>
+                        <label class="small"><input type="checkbox" id="x-gray"> as the sensor sees it (grey)</label></figcaption></figure>
+                    <span class="x-arrow">&rarr;</span>
+                    <figure><canvas id="x-out"></canvas><figcaption>4. Demosaicked (bilinear)</figcaption></figure>
+                </div>
+                <p id="x-info" class="small x-info"></p>
+                <p class="small text-muted">
+                    Step 4 here is the simplest method, bilinear interpolation: each missing value is the average of
+                    the nearest pixels that measured that colour. It blurs edges and invents colour fringes and moire
+                    on fine detail (try the fence). Demosaicnet learns the reconstruction instead; the rest of this
+                    page makes it fast enough to run live on a laptop.
+                </p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Hardware</h3>
+                <p id="machine" class="text-muted">&hellip;</p>
+                <p class="small text-muted">
+                    Each input is re-mosaicked to a GRBG Bayer raw, then demosaicked live by a Core ML model on the
+                    selected compute unit. Latency is the wall time of one Core ML <code>predict()</code> call,
+                    input/output copies included. PSNR is against the original image, 8&nbsp;px border excluded.
+                </p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Methods</h3>
+                <table class="table table-condensed" id="overview"></table>
+                <p class="small text-muted" id="overview-note"></p>
+                <h4>Quality vs speed: Pareto frontier</h4>
+                <div id="pareto"></div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Images</h3>
+                <ul class="nav nav-pills" id="suite-tabs"></ul>
+                <p class="small text-muted" id="suite-desc"></p>
+                <div id="thumbs"></div>
+                <form class="form-inline controls" id="img-controls">
+                    <span class="method-slot"></span>
+                    <button type="submit" class="btn btn-primary">Demosaic</button>
+                    <button type="button" class="btn btn-default" id="compare-btn">Compare all methods</button>
+                </form>
+                <p id="img-status" class="status"></p>
+                <div class="row panels">
+                    <figure class="col-xs-4"><img id="p-gt"><figcaption>Ground truth</figcaption></figure>
+                    <figure class="col-xs-4"><img id="p-mosaic"><figcaption>Bayer input (GRBG)</figcaption></figure>
+                    <figure class="col-xs-4"><img id="p-out"><figcaption id="p-out-cap">Output</figcaption></figure>
+                </div>
+                <p class="small text-muted">Click any image to move the zoom.</p>
+                <div class="row panels">
+                    <figure class="col-xs-3"><canvas id="z-gt"></canvas><figcaption>Ground truth (zoom)</figcaption></figure>
+                    <figure class="col-xs-3"><canvas id="z-mosaic"></canvas><figcaption>Bayer input (zoom: one colour per pixel)</figcaption></figure>
+                    <figure class="col-xs-3"><canvas id="z-out"></canvas><figcaption>Output (zoom)</figcaption></figure>
+                    <figure class="col-xs-3"><canvas id="z-err"></canvas><figcaption>|error| &times; 8 (zoom)</figcaption></figure>
+                </div>
+                <table class="table table-condensed" id="compare"></table>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Video</h3>
+                <form class="form-inline controls" id="vid-controls">
+                    <select class="form-control" id="vid-source">
+                        <option value="file" id="vid-file-opt"></option>
+                        <option value="webcam">Webcam (re-mosaicked)</option>
+                    </select>
+                    <span class="method-slot"></span>
+                    <select class="form-control" id="vid-view">
+                        <option value="output">Show output</option>
+                        <option value="input">Show Bayer input</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary" id="vid-btn">Start</button>
+                </form>
+                <table class="table table-condensed stats" id="vid-stats">
+                    <tr><th>Model latency</th><th>Model FPS</th><th>End-to-end FPS</th><th>PSNR</th><th>Placement</th></tr>
+                    <tr><td id="v-ms">&ndash;</td><td id="v-fps">&ndash;</td><td id="v-e2e">&ndash;</td><td id="v-psnr">&ndash;</td><td id="v-place">&ndash;</td></tr>
+                </table>
+                <p class="small text-muted">
+                    Model FPS = 1000 / median model latency over the last 30 frames: the rate the demosaicker alone
+                    sustains. End-to-end FPS counts frames shown here per second, including video decoding,
+                    mosaicking, PSNR, JPEG encoding and transfer to the browser. The host work of one frame overlaps
+                    the inference of the next, which costs the model a few ms of CPU contention for its I/O copies;
+                    the Methods table above times each model alone.
+                </p>
+                <canvas id="vid-canvas"></canvas>
+                <video id="cam" autoplay playsinline muted hidden></video>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Credits</h3>
+                <ul class="small credits">
+                    <li>M. Gharbi, G. Chaurasia, S. Paris, F. Durand. Deep Joint Demosaicking and Denoising. SIGGRAPH Asia 2016 (Demosaicnet weights, moire test set). Page layout after the
+                        <a href="https://groups.csail.mit.edu/graphics/demosaicnet/">Demosaicnet project page</a>.</li>
+                    <li>H. S. Malvar, L. He, R. Cutler. High-quality linear interpolation for demosaicing of Bayer-patterned color images. ICASSP 2004.</li>
+                    <li>Kodak Lossless True Color Image Suite (r0k.us/graphics/kodak).</li>
+                    <li>E. Agustsson, R. Timofte. NTIRE 2017 Challenge on Single Image Super-Resolution: Dataset and Study (DIV2K). CVPR Workshops 2017.</li>
+                    <li id="video-cite"></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

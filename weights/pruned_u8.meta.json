@@ -1,0 +1,6 @@
+{
+ "name": "pruned_u8",
+ "spec": "gharbi-w8x15-p8",
+ "params": 9651,
+ "macs_per_px": 2716.0
+}
