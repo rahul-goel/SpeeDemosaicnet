@@ -1,4 +1,6 @@
-# Demosaicnet on a MacBook: distilled, pruned and quantized
+# SpeeDemosaicnet
+
+*Demosaicnet on a MacBook: distilled, pruned and quantized*
 
 **6.5940 EfficientML.ai, Fall 2026 course project** · Rahul Goel, Nnamdi Obi, Arvind Seshan
 
